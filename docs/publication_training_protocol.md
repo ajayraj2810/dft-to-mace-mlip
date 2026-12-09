@@ -38,13 +38,13 @@ This protocol is intended for the existing temperature-stratified dataset of 698
 | precision | float64 |
 | independent seeds | 42, 123, 2026 |
 
-The training files use `REF_energy` and `REF_forces`, matching the Quantum ESPRESSO parsing workflow in this repository.
+The training files use `REF_energy` and `REF_forces`, matching the Quantum ESPRESSO parsing workflow in this repository. The production training job does not pass `test.xyz` to MACE; test evaluation is performed only after the training protocol is frozen.
 
 ## Why this is stronger than the original portfolio model
 
 The original model used a 5 Å cutoff, `64x0e + 64x1o`, and 300 epochs. That setup is retained for reproducibility of the currently reported test errors. The production protocol increases the cutoff and model capacity, explicitly fixes architectural parameters, uses current MACE stage-two terminology, applies EMA and AMSGrad, trains substantially longer with early stopping, and repeats training from three independent random seeds.
 
-A 6 Å cutoff is a reasonable starting point for a condensed-phase electrolyte and lies within the range recommended by current MACE guidance. Two interaction layers give an effective message-passing receptive field larger than the direct cutoff without unnecessarily increasing model depth.
+A 6 Å cutoff is the recommended candidate for this production run, not a value to assume without validation. For the manuscript, compare 5 and 6 Å using training/validation data only and retain the cutoff selected by validation performance and MD stability. Two interaction layers provide a 12 Å message-passing receptive field for a 6 Å direct cutoff.
 
 ## Publication workflow
 
@@ -56,6 +56,9 @@ A 6 Å cutoff is a reasonable starting point for a condensed-phase electrolyte a
 6. Report the mean and standard deviation across seeds for energy and force errors.
 7. Report per-temperature test errors, not only the pooled test error.
 8. Validate the MLIP in molecular dynamics, including energy stability and structural/dynamical observables relevant to the manuscript.
+9. Archive the exact MACE version, random seed, environment, training log, and final model checksum for every reported model.
+
+The SLURM script automatically records the Python/MACE environment and repository commit for each seed.
 
 For a methods paper or a manuscript where the MLIP is central, also include a small cutoff/model-size sensitivity check, for example comparing 5 and 6 Å cutoffs while keeping the split unchanged.
 
