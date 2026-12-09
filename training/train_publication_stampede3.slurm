@@ -18,13 +18,20 @@ export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-112}
 SEED=${SEED:-42}
 MODEL_NAME="mace_publication_seed${SEED}"
 
-python -c "import mace; print('MACE version:', mace.__version__)"
+mkdir -p run_metadata
+{
+  date
+  python --version
+  python -c "import mace; print('MACE version:', mace.__version__)"
+  python -m pip freeze
+} > "run_metadata/${MODEL_NAME}_environment.txt"
+
+git rev-parse HEAD > "run_metadata/${MODEL_NAME}_git_commit.txt" 2>/dev/null || true
 
 srun mace_run_train \
   --name "${MODEL_NAME}" \
   --train_file train.xyz \
   --valid_file val.xyz \
-  --test_file test.xyz \
   --energy_key REF_energy \
   --forces_key REF_forces \
   --model MACE \
