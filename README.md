@@ -95,6 +95,34 @@ forces_weight      10.0
 SWA start          epoch 150
 ```
 
+## Publication training protocol
+
+The repository now also includes a separate publication-oriented training configuration for the existing 698/85/92 split. This does **not** replace the historical model that produced the performance values above.
+
+Recommended candidate production settings:
+
+```text
+MACE version         0.3.17
+r_max                6.0 Å
+hidden_irreps        128x0e + 128x1o
+num_interactions     2
+correlation          3
+max_ell              3
+num_radial_basis     8
+batch_size           8
+max_num_epochs       2000
+learning_rate        0.005
+energy_weight        1.0
+forces_weight        10.0
+stage_two start      epoch 1600
+EMA                   enabled, decay 0.99
+AMSGrad               enabled
+precision             float64
+independent seeds     42, 123, 2026
+```
+
+The production script trains only on `train.xyz` and `val.xyz`; the fixed `test.xyz` is reserved for final evaluation after the protocol is frozen. See `docs/publication_training_protocol.md` and `training/train_publication_stampede3.slurm`.
+
 ## Repository structure
 
 ```text
